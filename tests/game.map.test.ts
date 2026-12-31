@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import { PLACES, ROOMS } from '../src/world/rooms'
 import { ARENA } from '../src/world/buildings'
 import { TRAVEL, unsure } from '../src/game/data/places'
+import { TOUR } from '../src/game/data/tour'
 import { PINS, nearestPin } from '../src/game/ui/mapPins'
 import { whereAt } from '../src/game/ui/mapArt'
 import { SUNK, roomById } from '../src/world/rooms'
@@ -42,5 +43,14 @@ test('rooms say what is really known about them', () => {
     const { blurb } = TRAVEL.find((t) => t.id === `room:${r.id}`)!
     if (blurb.startsWith('No photo')) expect(r.look, r.id).toBe('unknown')
     if (r.look === 'inferred') expect(blurb, r.id).toMatch(/guess/)
+  }
+})
+
+test('the guided tour marks the same best guesses as the map', () => {
+  const sources = [...PLACES, ...ROOMS]
+  for (const stop of TOUR) {
+    const source = sources.find((s) => s.spawn.every((v, i) => v === stop.stand[i]))
+    expect(source, stop.title).toBeDefined()
+    expect.soft(stop.guess, stop.title).toBe(unsure(source!))
   }
 })
