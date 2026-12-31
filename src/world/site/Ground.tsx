@@ -56,7 +56,7 @@ const grass = (x0: number, x1: number, z0: number, z1: number, surface: Zone['su
 /** Footstep sounds. Boxes keep clear of every building. */
 const SURFACES: Zone[] = [
   grass(-19.2, 48.6, -16.5, 70), grass(-33, -22.8, 8.4, 30), grass(-33, -22.8, 43, 53.6), grass(21, 42, 77, 92), grass(21, 32, 125, 158), grass(71.4, 111, 60, 166), grass(-36, 51, -164, -101), grass(-36, 50, -91, -28),
-  grass(-40, 36, 203, 250), grass(-75, 41, 169.6, 184), grass(52, 110, 169.6, 185), grass(68, 113, -147, -78, 'gravel'), grass(-80, -52, 204, 250, 'gravel'), grass(37, 42.2, 106, 126.6, 'gravel'),
+  grass(-40, 36, 203, 250), grass(-75, 43, 169.6, 184), grass(52.9, 110, 169.6, 185), grass(50, 52.9, 174.6, 185), grass(68, 113, -147, -78, 'gravel'), grass(-80, -52, 204, 250, 'gravel'), grass(37, 42.2, 106, 126.6, 'gravel'),
 ]
 function Surface({ zone }: { zone: Zone }) {
   useZone(zone)

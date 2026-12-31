@@ -13,8 +13,8 @@ export const poly = (r: Rect): P2[] => [[r.x0, r.z0], [r.x1, r.z0], [r.x1, r.z1]
 export const BOUNDARY: P2[] = [[-107.5, -173], [119, -173], [117, -22], [114.5, 60], [113, 168], [113, 253], [-113, 253], [-113, 190], [-77, 184], [-77, -6], [-107.5, -6]]
 /** The wall line between the campus proper and the approach road. */
 export const SOUTH_WALL_Z = 168
-/** Gate 2, the way in for everyone, in that wall. */
-export const GATE = { x0: 42.2, x1: 51 }
+/** Gate 2, the way in for everyone, in that wall (aligned flush with the 7 m mainDrive / gateLink at x = 43..50). */
+export const GATE = { x0: 43, x1: 50 }
 
 export const ROADS = {
   // Beside the new tower's hoarding, then across to the courts. Read off walking videos, so inferred.
@@ -82,6 +82,12 @@ export const NEEM: P2 = [24.5, 36]
 export const FLAG_COURT: P2 = [-18, 106]
 /** Raised paving between the academic blocks, a centimetre under the doorsteps so thresholds always win. */
 export const COURT_Y = 0.14
+/** Noticeable raised kerb height for Gate 2's stone path, side entry, and guard room, flush with the SW/NW brick pillars at x = 50 (curtain area stays at y = 0). */
+export const GATE_PLATFORM_Y = 0.16
+export const GATE_PLATFORM_RECTS = [
+  rect(50.0, 59.5, 162.6, 168.5), // side entry pillars + side entry + guard room (ends at NW pillar north face z = 162.6)
+  rect(50.0, 52.9, 168.5, 174.6), // approach stone path right outside side entry, aligned with pillars & side entry
+] as const
 export const COURT_RECTS = {
   west: rect(-32.4, -5.7, 87, 123.4),
   north: rect(-20.3, -5.7, 77.6, 87),
@@ -106,7 +112,7 @@ export const SHELLS = {
   shedNW: rect(-95, -85, -167, -141),
   shedNE: rect(64, 93, -161, -149),
   cabinE: rect(62, 67, -109, -97.5),
-  gateCabin: rect(52.2, 57.6, 161.4, 168.5),
+  gateCabin: rect(51.1, 59.5, 162.6, 168.5),
   hutS: rect(26, 34.5, 242, 252),
   blockS1: rect(-105, -81, 207.5, 224.5),
   blockS2: rect(-105, -81, 231.5, 248.5),

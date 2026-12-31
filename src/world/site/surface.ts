@@ -1,6 +1,6 @@
 import { court, type Batch, type BoxCollider } from '../../kit'
 import { POOL } from '../buildings'
-import { BASKETBALL, COURT_RECTS, COURT_TREADS, COURT_Y, FOOTBALL, POOL_PIT, TENNIS, type Rect } from './data'
+import { BASKETBALL, COURT_RECTS, COURT_TREADS, COURT_Y, FOOTBALL, GATE_PLATFORM_RECTS, GATE_PLATFORM_Y, POOL_PIT, TENNIS, type Rect } from './data'
 import { BASKETBALL_MARGIN, TENNIS_MARGIN, siteLayers } from './layers'
 import { partition, type Border, type Cell } from './partition'
 
@@ -31,6 +31,7 @@ export function groundColliders(): BoxCollider[] {
     slab({ x0: x0 - 1, x1: x1 + 1, z0: z0 - 1, z1: z1 + 1 }, pit, deep),
     ...Object.values(COURT_RECTS).map((r) => slab(r, COURT_Y, -1)),
     ...COURT_TREADS.map((t) => slab(t, t.y, -1)),
+    ...GATE_PLATFORM_RECTS.map((r) => slab(r, GATE_PLATFORM_Y, -1)),
   ]
 }
 

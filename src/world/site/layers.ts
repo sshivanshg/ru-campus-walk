@@ -1,8 +1,8 @@
 import { rng } from '../../kit'
 import type { P2 } from '../../types'
 import {
-  BASKETBALL, BOUNDARY, COURTS_PAD, COURT_RECTS, COURT_STEPS, COURT_Y, COURT_TREADS, COVERED_RECTS, FLAG_COURT, FOOTBALL, FOUNTAIN_ARC, GATE, ISLAND, OUTER_ROADS, PARKING,
-  POOL_PIT, PRACTICE, RAMP, ROADS, SAND, SOUTH_WALL_Z, TENNIS, VOLLEY_SAND, poly, rect, type Rect,
+  BASKETBALL, BOUNDARY, COURTS_PAD, COURT_RECTS, COURT_STEPS, COURT_Y, COURT_TREADS, COVERED_RECTS, FLAG_COURT, FOOTBALL, FOUNTAIN_ARC, GATE, GATE_PLATFORM_RECTS, GATE_PLATFORM_Y, ISLAND, OUTER_ROADS, PARKING,
+  POOL_PIT, PRACTICE, RAMP, ROADS, SAND, SHELLS, SOUTH_WALL_Z, TENNIS, VOLLEY_SAND, poly, rect, type Rect,
 } from './data'
 import { rails, ribbon, smooth, type Layer } from './partition'
 
@@ -99,7 +99,7 @@ export function siteLayers(): Layer[] {
     soft(rect(20, 50, 77, 158), 'grass', LAWN),
     soft(rect(56, 111, 60, 166), 'grass', [0.98, 1.02, 0.72]),
     // Trodden earth: the new tower's site and the strip along its hoarding.
-    soft([[49, 159.6], [49, 86], [51.4, 79.6], [71.4, 79.6], [71.4, 159.6]], 'earth', '#c9b794'),
+    soft([[49, 155.8], [49, 86], [51.4, 79.6], [71.4, 79.6], [71.4, 155.8]], 'earth', '#c9b794'),
     soft(rect(-40, 36, 203, 250), 'grass', LAWN),
     soft(rect(-36, 48, -90, -28), 'grass', ROUGH),
     soft(rect(48, 51, -164, -102), 'grass', ROUGH),
@@ -110,7 +110,9 @@ export function siteLayers(): Layer[] {
     soft(rect(-105, -81, -138, -64), 'earth'),
     soft(rect(-80, -52, 204, 250), 'earth'),
     soft(PRACTICE, 'earth', '#dcbda8'),
-    soft(rect(-77, 113, 168.1, 169.6), 'earth', SOIL),
+    // Keep continuous campus grass right up to Gate 2's left pillar and main path; run the south-wall soil bed outside the gate zone.
+    soft(rect(-77, GATE.x0 - 1.1, 168.1, 169.6), 'earth', SOIL),
+    soft(rect(SHELLS.gateCabin.x1, 113, 168.1, 169.6), 'earth', SOIL),
     soft(rect(-76.8, -74.6, -5.8, 167.8), 'earth', SOIL),
     // Lanes and paths.
     ...road(ROADS.annexLane, GREY),
@@ -145,6 +147,12 @@ export function siteLayers(): Layer[] {
   out.push(soft(FOUNTAIN_EDGE, 'earth', PLANTED))
   const patchEast = driveRails.right.filter(([, z]) => z > 142.6 && z < 167.9).reverse()
   out.push(hard([[28.5, 167.2], [28.5, 160.2], [30.5, 158], [42.2, 142.8], [44, 142.5], [driveEdge(142.5, 'e'), 142.5], ...patchEast, [GATE.x1, SOUTH_WALL_Z], [GATE.x0, SOUTH_WALL_Z], [GATE.x0, 167.2]], 'approach', { uv: crossways, flush: true }))
+  // Gate 2 side entry, stone path, and guard room sit on a raised +0.16 m black-and-white striped stone platform (aligned flush at x = 50.0 with the main path & pillars);
+  // the 9.5 m x 7.0 m curtain plaza north of the guard room stays at ground level (0.00 m), flush with the street (no grass strip).
+  out.push(
+    hard(rect(50.0, SHELLS.gateCabin.x1, 155.6, 162.6), 'approach', { uv: crossways }),
+    ...GATE_PLATFORM_RECTS.map((r) => hard(r, 'approach', { uv: crossways, y: GATE_PLATFORM_Y })),
+  )
   out.push(soft(ISLAND_EDGE, 'earth', '#b79c7c'))
   // Raised court between the blocks.
   for (const r of COVERED_RECTS) out.push(hard(r, 'court', { y: -0.2 }))

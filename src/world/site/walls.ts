@@ -1,6 +1,6 @@
 import type { Batch } from '../../kit'
 import type { P2 } from '../../types'
-import { GATE, SOUTH_WALL_Z } from './data'
+import { GATE, SHELLS, SOUTH_WALL_Z } from './data'
 
 export const COPING = '#b9b5ab'
 export const WALL_HEIGHT = 2.2
@@ -58,9 +58,9 @@ export const WALL_RUNS: P2[][] = [
   [[-113, 198], [-113, 253], [113, 253], [113, 201.2]],
   // The strip behind the dividing wall.
   [[-74, -173], [-107.5, -173], [-107.5, -6], [-77, -6]],
-  // Between campus and approach road.
+  // Between campus and approach road (east side starts at the guard room so Gate 2's side entry stays open).
   [[-77, SOUTH_WALL_Z], [GATE.x0 - 0.5, SOUTH_WALL_Z]],
-  [[GATE.x1 + 0.5, SOUTH_WALL_Z], [113, SOUTH_WALL_Z]],
+  [[SHELLS.gateCabin.x1, SOUTH_WALL_Z], [113, SOUTH_WALL_Z]],
 ]
 /** Shut gates fill every other break in the outer wall: east lane, south-east lane and the road to the highway. */
 export const SHUT_GATES: [P2, P2][] = [[[117.02, -20.4], [116.93, -13.6]], [[113, 193], [113, 201.2]], [[-113, 190], [-113, 198]]]

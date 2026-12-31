@@ -88,7 +88,20 @@ export function plants(): Items {
   POTS.forEach(([x, z], i) => shrub(i % 3 ? 'bush' : i % 2 ? 'bushWhite' : 'bushYellow', x, 0.32, z, 0.32 + r() * 0.08))
   // Yellow blossom against the south wall, seen from the approach road.
   for (let x = -74; x < GATE.x0 - 2; x += 2) shrub(r() < 0.5 ? 'bushYellow' : 'bush', x, 0, SOUTH_WALL_Z + 0.95 + jitter(0.2), 1.2 + r() * 0.45)
-  for (let x = SHELLS.gateCabin.x1 + 1.4; x < 111; x += 2.4) shrub(r() < 0.35 ? 'bushYellow' : 'bush', x, 0, SOUTH_WALL_Z + 0.95 + jitter(0.2), 1.05 + r() * 0.45)
+  // Crowded big bushes strictly along the south edge of Gate 2's side-entry stone path, kept clear of gateLink (x <= 50) and the raised path (z <= 174.6).
+  for (let x = 51.8; x <= 59.2; x += 1.25) for (const z of [176.6, 178.6, 180.6, 182.4]) {
+    shrub(r() < 0.3 ? 'bushYellow' : 'bush', x + jitter(0.35), 0, z + jitter(0.35), 1.05 + r() * 0.35, LEAFY[Math.floor(r() * 4)])
+  }
+  // East of Gate 2's guard room (between the south wall and the outer approach road): spaced small trees sided with small street bushes.
+  for (let x = SHELLS.gateCabin.x1 + 1.4; x < 111; x += 2.4) shrub(r() < 0.35 ? 'bushYellow' : 'bush', x, 0, SOUTH_WALL_Z + 0.95 + jitter(0.2), 0.72 + r() * 0.25)
+  for (let x = 63.0; x <= 103.5; x += 7) {
+    const tx = x + jitter(0.8), tz = 175.8 + jitter(0.9)
+    shrub('sapling', tx, 0, tz, 0.75 + r() * 0.3, LEAFY[Math.floor(r() * 4)])
+    // Small roadside bushes flanking each small tree and along the street edge.
+    shrub(r() < 0.4 ? 'bushWhite' : 'bush', tx - 1.7, 0, tz + 1.2 + jitter(0.4), 0.52 + r() * 0.24, LEAFY[Math.floor(r() * 4)])
+    shrub(r() < 0.4 ? 'bushYellow' : 'bush', tx + 1.7, 0, tz + 1.2 + jitter(0.4), 0.52 + r() * 0.24, LEAFY[Math.floor(r() * 4)])
+    shrub('bush', tx + jitter(0.6), 0, 181.6 + jitter(0.5), 0.55 + r() * 0.22, LEAFY[Math.floor(r() * 4)])
+  }
   for (const m of MEDIANS) row(m, 0, 2.3, ['bush', 'bush', 'shrubPalm'], 0.75)
   for (const s of PARKING_STRIPS) row(s, 0, 2.4, ['bush', 'bushWhite'], 0.7)
   // Fountain: low planting between the slate and the hedge.

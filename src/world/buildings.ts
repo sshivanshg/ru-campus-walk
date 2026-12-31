@@ -192,11 +192,11 @@ export const BRIDGES: (Box2 & { id: string; y: number; walkable: boolean; confid
  */
 export const NEW_TOWER = {
   id: 'new-tower', name: 'New tower', nameConfidence: 'placeholder', confidence: 'inferred',
-  rect: { x0: 53, x1: 69, z0: 84, z1: 156 }, storey: 3.3, floors: 10, height: 33.2,
+  rect: { x0: 53, x1: 69, z0: 84, z1: 152.6 }, storey: 3.3, floors: 10, height: 33.2,
   /** The ground storey is open between columns, one line every `bay` metres. */
   ground: 'columns', bay: 4,
-  /** White sheet fence along the west side. */
-  hoarding: { x: 51.5, z0: 80, z1: 159, height: 2.4 },
+  /** White sheet fence along the west side (leaves a 7 m plaza north of Gate 2's guard room). */
+  hoarding: { x: 51.5, z0: 80, z1: 155.6, height: 2.4 },
 } as const
 /** The strip the main drive needs beside the tower, kerbs included. Keep it clear of beds, trees and signs. */
 export const DRIVE_STRIP: Box2 = { x0: 43, x1: 50, z0: 95, z1: 168 }

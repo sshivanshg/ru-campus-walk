@@ -5,8 +5,8 @@ import { BLOCK_B, DRIVE_STRIP, NEW_TOWER, POOL, PUSHPA_DEVI, R1 } from '../src/w
 import { STAGE, STALLS, UMBRELLA, buildFest } from '../src/world/site/DamruFest'
 import { BOARD, TOTEMS } from '../src/world/site/Signs'
 import { buildSite } from '../src/world/site/build'
-import { COURT_RECTS, COURT_STEPS, COURT_TREADS, COURT_Y, FLAG_COURT, HOARDING, ISLAND, PITCH, PLAZA, POOL_PIT, RAMP, ROADS, SHELLS, TREES, VOLLEYBALL, type Rect } from '../src/world/site/data'
-import { GATE_CANOPY, POTS } from '../src/world/site/gates'
+import { COURT_RECTS, COURT_STEPS, COURT_TREADS, COURT_Y, FLAG_COURT, GATE, GATE_PLATFORM_Y, HOARDING, ISLAND, PITCH, PLAZA, POOL_PIT, RAMP, ROADS, SHELLS, TREES, VOLLEYBALL, type Rect } from '../src/world/site/data'
+import { GATE_SIDE_ENTRY, POTS } from '../src/world/site/gates'
 import { DRIVE, siteLayers } from '../src/world/site/layers'
 import { lamps, plants } from '../src/world/site/planting'
 import { CANOPY, FLAGS, FRANGIPANI, LETTERS, PILLAR } from '../src/world/site/structures'
@@ -18,10 +18,11 @@ const { campus, beyond, nets } = buildSite()
 const things = plants()
 const solid: BoxCollider[] = [...campus.colliders, ...propColliders('lampPost', lamps()), ...(Object.entries(things) as [PropKind, PropItem[]][]).flatMap(([k, items]) => (propDef(k).solid ? propColliders(k, items) : []))]
 /** Axis-aligned reach of a collider on the ground, whichever way it is turned about y. */
-const hits = (c: BoxCollider, r: Rect, y = 1) => {
+const hitsBand = (c: BoxCollider, r: Rect, y0: number, y1: number) => {
   const a = c.q ? 2 * Math.atan2(c.q[1], c.q[3]) : 0, hx = Math.abs(Math.cos(a)) * c.h[0] + Math.abs(Math.sin(a)) * c.h[2], hz = Math.abs(Math.sin(a)) * c.h[0] + Math.abs(Math.cos(a)) * c.h[2]
-  return Math.abs(c.p[1] - y) < c.h[1] && c.p[0] + hx > r.x0 && c.p[0] - hx < r.x1 && c.p[2] + hz > r.z0 && c.p[2] - hz < r.z1
+  return c.p[1] + c.h[1] > y0 && c.p[1] - c.h[1] < y1 && c.p[0] + hx > r.x0 && c.p[0] - hx < r.x1 && c.p[2] + hz > r.z0 && c.p[2] - hz < r.z1
 }
+const hits = (c: BoxCollider, r: Rect, y = 1) => hitsBand(c, r, y, y)
 const inside = (p: readonly P2[], x: number, z: number) => p.reduce((odd, [ax, az], i) => {
   const [bx, bz] = p[(i + 1) % p.length]
   return az > z !== bz > z && x < ax + ((bx - ax) * (z - az)) / (bz - az) ? !odd : odd
@@ -156,11 +157,44 @@ describe('paths', () => {
 })
 
 describe('gates', () => {
-  test('Gate 2 canopy clears a walker and the drive, pots stay beside the road', () => {
-    expect(GATE_CANOPY.y).toBeGreaterThan(3)
+  test('Gate 2 drive and side entry are clear for walkers, guard room stays solid, pots stay beside the road', () => {
+    expect(GATE_SIDE_ENTRY.x1 - GATE_SIDE_ENTRY.x0).toBeCloseTo(1.8, 2)
+    expect([GATE.x0, GATE.x1]).toEqual([43, 50])
     for (const [x, z] of POTS) expect(top(x, z).mat, `${x}, ${z}`).not.toBe('road')
-    expect(solid.find((c) => hits(c, { x0: 43.1, x1: 50, z0: 151, z1: 172 }))?.p).toBeUndefined()
-    expect(SHELLS.gateCabin.x0).toBeGreaterThan(51)
+    expect(solid.find((c) => hits(c, { x0: 43.3, x1: 49.7, z0: 151, z1: 172 }))?.p).toBeUndefined()
+    // Pedestrian side entry passage (z: 160..174) has no blocking colliders across the player's full height above the raised platform.
+    expect(solid.find((c) => hitsBand(c, { x0: GATE_SIDE_ENTRY.x0 + 0.25, x1: GATE_SIDE_ENTRY.x1 - 0.25, z0: 160, z1: 174 }, GATE_PLATFORM_Y + 0.05, GATE_PLATFORM_Y + 2.2))?.p).toBeUndefined()
+    // Gate 2 bushes stay clear of both gateLink (x <= 50) and the raised approach stone path (x <= 52.9, z <= 174.6).
+    const bushBatch = new Batch()
+    propDef('bush').build(bushBatch)
+    let bushR = 0
+    for (const m of bushBatch.materials) {
+      const pos = bushBatch.toGeometry(m)!.getAttribute('position')
+      for (let i = 0; i < pos.count; i++) bushR = Math.max(bushR, Math.hypot(pos.getX(i), pos.getZ(i)))
+    }
+    for (const kind of ['bush', 'bushYellow'] as const) for (const { p, s = 1 } of things[kind] ?? []) {
+      if (p[0] < 48 || p[0] > 61 || p[2] < 170 || p[2] > 184) continue
+      const r = bushR * s
+      expect(p[0] - r, `${kind} at ${p}`).toBeGreaterThanOrEqual(GATE.x1)
+      if (p[0] - r < 52.9) expect(p[2] - r, `${kind} at ${p}`).toBeGreaterThanOrEqual(174.6)
+    }
+    // Guard room south front wall is solid.
+    expect(solid.find((c) => hits(c, { x0: 53.5, x1: 59, z0: 168.1, z1: 168.6 }))).toBeDefined()
+    expect(SHELLS.gateCabin.x0).toBeGreaterThan(50)
+    // Raised +0.16 m platform under stone path, side entry, and guard room (aligned flush at x = 50.0); 9.5 m x 7 m curtain plaza stays at 0.00 m with no grass gap.
+    const groundTop = (x: number, z: number) => Math.max(...groundColliders().filter((c) => Math.abs(c.p[0] - x) < c.h[0] && Math.abs(c.p[2] - z) < c.h[2]).map((c) => c.p[1] + c.h[1]))
+    for (const [x, z] of [[51.5, 171], [52, 165], [56, 165]]) {
+      expect(top(x, z).y).toBeCloseTo(GATE_PLATFORM_Y)
+      expect(groundTop(x, z)).toBeCloseTo(GATE_PLATFORM_Y)
+    }
+    expect(top(55.0, 159).y ?? 0).toBe(0)
+    expect(groundTop(55.0, 159)).toBeCloseTo(0)
+    expect(top(50.5, 159).kind).toBe('hard')
+    expect(top(50.5, 165).kind).toBe('hard')
+    // Continuous grass along the left side of Gate 2's approach path right up to the left pillar.
+    expect(top(42.5, 172).mat).toBe('grass')
+    expect(SHELLS.gateCabin.z0 - NEW_TOWER.hoarding.z1).toBeCloseTo(7.0, 2)
+    expect(SHELLS.gateCabin.x1 - GATE.x1).toBeCloseTo(9.5, 2)
   })
   test('Gate 1 stands on the approach road, outside the walls', () => {
     const pos = beyond.toGeometry('paint')!.getAttribute('position')
